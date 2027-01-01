@@ -65,10 +65,12 @@ public class M1DashboardUiSteps {
     @When("the admin adds a plant with quantity 2")
     public void addPlant() {
         String token = AuthApi.adminToken();
-        controlledCategory = "M1-" + Names.unique("cat");
-        int categoryId = CatalogApi.createCategory(token, controlledCategory, null);
+        controlledCategory = Names.unique("M1");
+        int mainCategoryId = CatalogApi.createCategory(token, controlledCategory, null);
+        int plantCategoryId = CatalogApi.createCategory(token,
+                "S1" + controlledCategory.substring(2), mainCategoryId);
         createdPlantId = CatalogApi.createPlant(token, "M1-Plant-" + Names.unique("p"),
-                categoryId, 12.50, 2);
+                plantCategoryId, 12.50, 2);
     }
 
     @When("sells one unit of the plant")
