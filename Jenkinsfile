@@ -3,7 +3,7 @@
 pipeline {
     agent any
     parameters {
-        string(name: 'BASE_URL', defaultValue: 'http://localhost:8080', description: 'Application under test')
+        string(name: 'BASE_URL', defaultValue: 'http://localhost:8081', description: 'Application under test')
         string(name: 'TAGS', defaultValue: 'not @wip', description: 'Cucumber tags, for example @M4 and @api')
     }
     stages {
