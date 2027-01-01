@@ -23,7 +23,8 @@ public class MemberSummary implements ConcurrentEventListener {
     private static final Map<String, String> MEMBERS = Map.of(
             "@M3", "224113D",
             "@M4", "224245H",
-            "@M5", "224045U");
+            "@M5", "224045U",
+            "@M6", "224087A");
 
     private static final class Result {
         int total, passed, failed, other;
