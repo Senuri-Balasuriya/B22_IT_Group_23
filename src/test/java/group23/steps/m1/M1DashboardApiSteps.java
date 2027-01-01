@@ -18,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class M1DashboardApiSteps {
     private final TestContext ctx;
     private List<Integer> lowStockIds;
+    private int lowStockBefore;
 
     public M1DashboardApiSteps(TestContext ctx) {
         this.ctx = ctx;
@@ -26,12 +27,15 @@ public class M1DashboardApiSteps {
     @Given("plants with quantities zero four and five exist")
     public void lowStockPlants() {
         if (ctx.adminToken == null) ctx.adminToken = group23.api.common.AuthApi.adminToken();
+        lowStockBefore = DashboardApi.lowStockCount(DashboardApi.summary(ctx.adminToken));
         String suffix = Names.unique("M1");
-        int category = CatalogApi.createCategory(ctx.adminToken, "M1-" + suffix, null);
+        int mainCategory = CatalogApi.createCategory(ctx.adminToken, suffix, null);
+        int plantCategory = CatalogApi.createCategory(ctx.adminToken,
+                "S1" + suffix.substring(2), mainCategory);
         lowStockIds = List.of(
-                CatalogApi.createPlant(ctx.adminToken, "M1 Zero " + suffix, category, 10.0, 0),
-                CatalogApi.createPlant(ctx.adminToken, "M1 Four " + suffix, category, 10.0, 4),
-                CatalogApi.createPlant(ctx.adminToken, "M1 Five " + suffix, category, 10.0, 5));
+                CatalogApi.createPlant(ctx.adminToken, "M1 Zero " + suffix, plantCategory, 10.0, 0),
+                CatalogApi.createPlant(ctx.adminToken, "M1 Four " + suffix, plantCategory, 10.0, 4),
+                CatalogApi.createPlant(ctx.adminToken, "M1 Five " + suffix, plantCategory, 10.0, 5));
         ctx.vars.put("lowStockPlantId0", String.valueOf(lowStockIds.get(0)));
     }
 
@@ -85,9 +89,10 @@ public class M1DashboardApiSteps {
         assertEquals(numberAt(ctx.response, "users", "total"), actualActive + actualInactive);
     }
 
-    @Then("the dashboard low stock count is {int}")
+    @Then("the dashboard low stock count increases by {int}")
     public void lowStock(int expected) {
-        assertEquals(expected, DashboardApi.lowStockCount(ctx.response), ctx.response.asString());
+        assertEquals(lowStockBefore + expected, DashboardApi.lowStockCount(ctx.response),
+                ctx.response.asString());
     }
 
     private int numberAt(Response response, String... path) {
