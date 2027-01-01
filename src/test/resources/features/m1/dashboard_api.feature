@@ -16,7 +16,7 @@ Feature: M1 Admin Dashboard API
   Scenario: M1-API-14 Low stock calculation
     Given plants with quantities zero four and five exist
     When the admin requests the dashboard summary
-    Then the dashboard low stock count is 2
+    Then the dashboard low stock count increases by 2
 
   @M1-API-15
   Scenario: M1-API-15 A client cannot access the admin dashboard
