@@ -35,7 +35,7 @@ Feature: Buy plant API (M6)
       {"plantId":{m6PlantId},"quantity":5}
       """
     Then the status code is 400 or 409
-    And the message is "Only 3 items available in stock"
+    And the response reports "Only 3 items available in stock"
     And the M6 plant stock via Admin API is 3
 
   @M6-API-11
