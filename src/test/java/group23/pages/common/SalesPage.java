@@ -26,6 +26,11 @@ public class SalesPage extends BasePage {
         type(testId("sale-search"), value);
         click(testId("sale-search-button"));
         pause(700); // the table is redrawn after the API call
+        // Try once more if the request did not reach the server
+        if (driver().findElement(By.id("sales-body")).getText().contains("Sales could not be loaded")) {
+            click(testId("sale-search-button"));
+            pause(700);
+        }
     }
 
     private List<WebElement> rows() {

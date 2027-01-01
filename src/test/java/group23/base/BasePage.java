@@ -6,6 +6,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import org.openqa.selenium.JavascriptExecutor;
 
 /** Helpers shared by every page object. */
 public abstract class BasePage {
@@ -57,6 +58,9 @@ public abstract class BasePage {
         Browser.waiter().until(d -> {
             WebElement e = d.findElement(by);
             if (!e.isDisplayed() || !e.isEnabled()) return false;
+            // Bring the element to the middle of the window before clicking
+            ((JavascriptExecutor) d).executeScript(
+                    "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", e);
             e.click();
             return true;
         });

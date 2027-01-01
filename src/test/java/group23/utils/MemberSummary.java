@@ -1,10 +1,5 @@
 package group23.utils;
 
-import io.cucumber.plugin.ConcurrentEventListener;
-import io.cucumber.plugin.event.EventPublisher;
-import io.cucumber.plugin.event.Status;
-import io.cucumber.plugin.event.TestCaseFinished;
-import io.cucumber.plugin.event.TestRunFinished;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -15,11 +10,18 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
+import io.cucumber.plugin.ConcurrentEventListener;
+import io.cucumber.plugin.event.EventPublisher;
+import io.cucumber.plugin.event.Status;
+import io.cucumber.plugin.event.TestCaseFinished;
+import io.cucumber.plugin.event.TestRunFinished;
+
 /** Prints a summary for each member (module) when the test run ends. */
 public class MemberSummary implements ConcurrentEventListener {
 
     /** Module tag and the member who owns it. Add a line here for a new module. */
     private static final Map<String, String> MEMBERS = Map.of(
+            "@M3", "224113D",
             "@M4", "224245H",
             "@M5", "224045U");
 
