@@ -22,6 +22,7 @@ public final class Browser {
         driver = new ChromeDriver(options);
         wait = new WebDriverWait(driver, Duration.ofSeconds(Long.parseLong(ConfigReader.get("wait.seconds"))));
         wait.ignoring(StaleElementReferenceException.class);
+        wait.ignoring(org.openqa.selenium.ElementClickInterceptedException.class);
     }
 
     public static void quit() {

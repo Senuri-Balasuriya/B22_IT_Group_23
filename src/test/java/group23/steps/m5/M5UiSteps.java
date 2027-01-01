@@ -7,7 +7,7 @@ import group23.config.ConfigReader;
 import group23.pages.common.Alerts;
 import group23.pages.common.ClientLoginPage;
 import group23.pages.common.PurchasesPage;
-import group23.pages.m4.SalesPage;
+import group23.pages.common.SalesPage;
 import group23.pages.m5.PlantPages;
 import group23.pages.m5.RegisterPage;
 import group23.pages.m5.UsersPage;
