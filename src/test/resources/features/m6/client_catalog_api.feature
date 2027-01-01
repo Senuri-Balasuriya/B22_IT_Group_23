@@ -54,6 +54,13 @@ Feature: Client public plant catalog API (M6)
     And the M6 catalog contains at most 12 plants
     And the M6 response is handled as guest
 
+  @M6-API-09
+  Scenario: M6-API-09 Sort catalog by price descending
+    Given at least 3 M6 plants exist with different prices
+    When the guest sends GET "/api/client/public/plants?sortBy=price&sortDir=desc"
+    Then the status code is 200
+    And the M6 catalog plants are sorted by price descending
+
   @M6-API-14
   Scenario: M6-API-14 Catalog with page size above 100
     When the guest sends GET "/api/client/public/plants?size=101"

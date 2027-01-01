@@ -12,6 +12,7 @@ import io.restassured.response.Response;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -116,6 +117,15 @@ public class M6ApiSteps {
         ctx.vars.put("sub2PlantName", sub2PlantName);
     }
 
+    @Given("at least {int} M6 plants exist with different prices")
+    public void ensurePlantsWithDifferentPrices(int minCount) {
+        String admin = ensureAdminToken();
+        int subId = ensureSubCategory(data.text("category.main.name"), data.text("category.sub1.name"));
+        ClientCatalogApi.ensurePlant(admin, data.text("plant.price.low"), subId, 5.00, 10);
+        ClientCatalogApi.ensurePlant(admin, data.text("plant.price.mid"), subId, 20.00, 10);
+        ClientCatalogApi.ensurePlant(admin, data.text("plant.price.high"), subId, 75.00, 10);
+    }
+
     @Given("an M6 plant exists with stock {int} and price {double}")
     public void createPlantWithStockAndPrice(int stock, double price) {
         int subId = ensureSubCategory(data.text("category.main.name"), data.text("category.sub1.name"));
@@ -190,6 +200,23 @@ public class M6ApiSteps {
         List<String> sorted = new ArrayList<>(names);
         sorted.sort(String.CASE_INSENSITIVE_ORDER);
         assertEquals(sorted, names, "Catalog plants are not sorted by name ascending: " + names);
+    }
+
+    @Then("the M6 catalog plants are sorted by price descending")
+    public void assertSortedByPriceDescending() {
+        List<Map<String, Object>> items = ClientCatalogApi.extractContent(ctx.response);
+        assertNotNull(items, "Expected data.content list in response: " + ctx.response.asString());
+        assertTrue(items.size() >= 3,
+                "Expected at least 3 plants to verify price sorting, got " + items.size() + ": " + ctx.response.asString());
+        List<BigDecimal> prices = items.stream()
+                .map(m -> {
+                    assertNotNull(m.get("price"), "Missing price field in plant item: " + m);
+                    return new BigDecimal(String.valueOf(m.get("price")));
+                })
+                .toList();
+        List<BigDecimal> sorted = new ArrayList<>(prices);
+        sorted.sort(Comparator.reverseOrder());
+        assertEquals(sorted, prices, "Catalog plants are not sorted by price descending: " + prices);
     }
 
     @Then("every returned M6 plant name contains {string} ignoring case")

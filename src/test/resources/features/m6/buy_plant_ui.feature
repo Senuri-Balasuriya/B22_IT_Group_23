@@ -14,15 +14,14 @@ Feature: Buy plant UI (M6)
     Then the browser returns to the M6 Plant Details page
 
   @M6-UI-07
-  Scenario: M6-UI-07 Successful purchase
+  Scenario: M6-UI-07 Total Price updates automatically when quantity changes
     Given an M6 UI client is logged in
     And an M6 UI plant exists with stock 10 and price 10.00
     When the client opens the M6 Buy Plant page for that plant
-    And the client enters M6 quantity 2 and clicks Confirm Purchase
-    Then the M6 browser is redirected to "/client/purchases"
-    And the M6 page alert "Purchase completed successfully." is displayed
-    And the purchased M6 plant is listed in My Purchases
-    And the M6 plant stock via Admin API is 8
+    And the client changes the M6 buy quantity to 2
+    Then the displayed M6 total price updates to "20.00"
+    When the client changes the M6 buy quantity to 4
+    Then the displayed M6 total price updates to "40.00"
 
   @M6-UI-08
   Scenario: M6-UI-08 Buy page for an out-of-stock plant
