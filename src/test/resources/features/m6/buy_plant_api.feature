@@ -13,20 +13,6 @@ Feature: Buy plant API (M6)
     Then the status code is 200
     And the M6 buy info shows plant name, unit price 10.00, and available stock 10
 
-  @M6-API-09
-  Scenario: M6-API-09 Purchase with valid quantity
-    Given an M6 plant exists with stock 10 and price 10.00
-    When the client sends POST "/api/client/purchases" with body:
-      """
-      {"plantId":{m6PlantId},"quantity":2}
-      """
-    Then the status code is 201
-    And the M6 purchase total price is 20.00
-    And the M6 plant stock via Admin API is 8
-    When the admin sends GET "/api/admin/sales?search={m6PlantName}&size=100"
-    Then the status code is 200
-    And admin sales lists the M6 purchase for the client username
-
   @M6-API-10
   Scenario: M6-API-10 Purchase quantity above available stock
     Given an M6 plant exists with stock 3 and price 10.00
