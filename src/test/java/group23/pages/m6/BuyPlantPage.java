@@ -8,7 +8,7 @@ import org.openqa.selenium.WebElement;
 public class BuyPlantPage extends BasePage {
 
     private final By buyCard = testId("buy-card");
-    private final By plantName = testId("plant-name");
+    private final By plantName = testId("buy-plant-name");
     private final By unitPrice = testId("buy-unit-price");
     private final By availableStock = testId("buy-available-stock");
     private final By outOfStockMessage = testId("out-of-stock-message");

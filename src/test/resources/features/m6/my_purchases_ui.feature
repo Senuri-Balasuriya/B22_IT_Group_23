@@ -1,7 +1,7 @@
 @ui @M6
 Feature: My purchases UI (M6)
 
-  @M6-UI-12
+  @M6-UI-12 @BUG-M6-015
   Scenario: M6-UI-12 My Purchases list
     Given an M6 UI primary client with two purchases exists
     And another M6 UI client with a purchase exists
@@ -11,7 +11,7 @@ Feature: My purchases UI (M6)
     And each M6 purchase row shows plant name, quantity, unit price at purchase time, total price, and date
     And no edit or cancel option is available on M6 My Purchases
 
-  @M6-UI-13
+  @M6-UI-13 @BUG-M6-015
   Scenario: M6-UI-13 My Purchases with no purchases
     Given an M6 UI client is logged in
     When the client navigates to M6 My Purchases

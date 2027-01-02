@@ -4,7 +4,7 @@ Feature: My purchases API (M6)
   Background:
     Given the admin is logged in
 
-  @M6-API-13
+  @M6-API-13 @BUG-M6-015
   Scenario: M6-API-13 My Purchases shows only own purchases
     Given an M6 primary client with two purchases exists
     And another client "john_01" with a purchase exists
