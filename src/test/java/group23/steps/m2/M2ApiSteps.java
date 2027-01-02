@@ -139,6 +139,26 @@ public class M2ApiSteps {
         assertEquals(code, ctx.response.statusCode(), ctx.response.asString());
     }
 
+    @Then("the M2 status is {int} or {int}")
+    public void statusEither(int first, int second) {
+        int actual = ctx.response.statusCode();
+        assertTrue(actual == first || actual == second,
+                "Expected " + first + " or " + second + ", but was " + actual + ": " + ctx.response.asString());
+    }
+
+    @Then("the M2 created category is returned")
+    public void createdCategoryReturned() {
+        assertEquals(ctx.vars.get("createdName"), ctx.response.jsonPath().getString("data.name"),
+                ctx.response.asString());
+        assertTrue(ctx.response.jsonPath().getInt("data.id") > 0, ctx.response.asString());
+    }
+
+    @Then("the M2 created category has the M2 main category as parent")
+    public void createdCategoryHasParent() {
+        assertEquals(mainId, ctx.response.jsonPath().getInt("data.parentId"), ctx.response.asString());
+        assertEquals(mainName, ctx.response.jsonPath().getString("data.parentName"), ctx.response.asString());
+    }
+
     @Then("the M2 category message is {string}")
     public void message(String message) {
         assertEquals(message, ctx.response.jsonPath().getString("message"), ctx.response.asString());
@@ -147,6 +167,29 @@ public class M2ApiSteps {
     @Then("the M2 category name error is {string}")
     public void nameError(String error) {
         assertEquals(error, ctx.response.jsonPath().getString("errors.name"), ctx.response.asString());
+    }
+
+    @Then("the M2 category {string} error or message is {string}")
+    public void fieldErrorOrMessage(String field, String expected) {
+        String fieldError = ctx.response.jsonPath().getString("errors." + field);
+        String message = ctx.response.jsonPath().getString("message");
+        assertTrue(expected.equals(fieldError) || expected.equals(message)
+                        || (message != null && message.contains(expected))
+                        || ctx.response.asString().contains(expected),
+                ctx.response.asString());
+    }
+
+    @Then("the M2 category message contains {string}")
+    public void messageContains(String text) {
+        String message = ctx.response.jsonPath().getString("message");
+        assertTrue(message != null && message.contains(text),
+                ctx.response.asString());
+    }
+
+    @Then("the M2 main category still exists")
+    public void mainStillExists() {
+        Response getResponse = CategoryApi.get(ctx.adminToken, mainId);
+        assertEquals(200, getResponse.statusCode(), getResponse.asString());
     }
 
     @Then("the M2 category {string} error is {string}")

@@ -58,6 +58,27 @@ public class CategoryPage extends BasePage {
         sortBy("Parent");
     }
 
+    public void sortByName() {
+        sortBy("Name");
+    }
+
+    public void reset() {
+        click(By.xpath("//button[normalize-space()='Reset'] | //a[normalize-space()='Reset']"));
+        pause(750);
+    }
+
+    public String searchInputValue() {
+        return visible(By.cssSelector("input[name='search'], input[placeholder*='Category'], #category-search"))
+                .getAttribute("value");
+    }
+
+    public void clearSearchAndSubmit() {
+        WebElement input = visible(By.cssSelector("input[name='search'], input[placeholder*='Category'], #category-search"));
+        input.clear();
+        click(By.cssSelector("button[type='submit'], [data-testid='category-search-button'], #category-search-button"));
+        pause(750);
+    }
+
     public List<WebElement> rows() {
         return driver().findElements(By.cssSelector("table tbody tr"));
     }
