@@ -9,7 +9,7 @@ Feature: Client catalog UI (M6)
     And each M6 catalog card shows name, category, 2-decimal price, stock badge, and Buy button
     And M6 catalog pagination is displayed
 
-  @M6-UI-02
+  @M6-UI-02 @BUG-M6-014
   Scenario: M6-UI-02 Stock badge rules
     Given M6 UI plants exist with stocks 0, 3, and 5
     When a guest opens the M6 client catalog page

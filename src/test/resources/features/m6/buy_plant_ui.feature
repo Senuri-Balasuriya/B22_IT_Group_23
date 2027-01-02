@@ -1,7 +1,7 @@
 @ui @M6
 Feature: Buy plant UI (M6)
 
-  @M6-UI-06
+  @M6-UI-06 @BUG-M6-016
   Scenario: M6-UI-06 Buy Plant page content and total
     Given an M6 UI client is logged in
     And an M6 UI plant exists with stock 10 and price 10.00
@@ -40,7 +40,7 @@ Feature: Buy plant UI (M6)
     Then the M6 Buy Plant page stays open and displays "Only 3 items available in stock"
     And the M6 plant stock via Admin API is 3
 
-  @M6-UI-10
+  @M6-UI-10 @BUG-M6-013
   Scenario: M6-UI-10 Quantity 0 on Buy page
     Given an M6 UI client is logged in
     And an M6 UI plant exists with stock 10 and price 10.00
