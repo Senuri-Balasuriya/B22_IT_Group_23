@@ -36,22 +36,17 @@ public class RegistrationPage extends BasePage {
 
     public void clickLoginLink() {
         List<WebElement> links = driver().findElements(By.xpath(
-                "//a[contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'log in')]"));
+                "//a[contains(@href,'/client/login') or contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'log in')]"));
         if (links.isEmpty()) throw new AssertionError("Registration login link not found");
         links.get(0).click();
     }
 
     public void waitMessage(String message) {
-        Browser.waiter().until(d -> d.findElements(By.xpath("//*[contains(normalize-space(.),"
-                + escapeXpath(message) + ")]")).stream().anyMatch(WebElement::isDisplayed));
+        Browser.waiter().until(d -> d.findElement(By.tagName("body")).getText().contains(message));
     }
 
     public boolean loggedInHeaderPresent() {
-        return !driver().findElements(testId("header-username")).isEmpty();
-    }
-
-    private String escapeXpath(String text) {
-        return "\"" + text.replace("\"", "&quot;") + "\"";
+        return driver().findElements(testId("header-username")).stream().anyMatch(WebElement::isDisplayed);
     }
 
     public static String password() {

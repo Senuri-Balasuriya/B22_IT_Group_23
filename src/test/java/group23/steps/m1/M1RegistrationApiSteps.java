@@ -10,6 +10,7 @@ import io.cucumber.java.en.When;
 import io.restassured.response.Response;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,7 +19,7 @@ public class M1RegistrationApiSteps {
     private final TestContext ctx;
     private String controlledUsername;
     private String controlledEmail;
-    private String createdClientId;
+    private String lastRegisteredUsername;
 
     public M1RegistrationApiSteps(TestContext ctx) {
         this.ctx = ctx;
@@ -28,18 +29,17 @@ public class M1RegistrationApiSteps {
     public void controlledClient() {
         controlledUsername = Names.unique("m1_");
         controlledEmail = controlledUsername + "@test.com";
-        createdClientId = AuthApi.registerClient(controlledUsername);
+        AuthApi.registerClient(controlledUsername);
         ctx.vars.put("controlledUsername", controlledUsername);
         ctx.vars.put("controlledEmail", controlledEmail);
     }
 
     @When("the guest submits valid registration data")
     public void validRegistration() {
-        String username = Names.unique("m1");
-        Map<String, Object> body = validBody(username);
+        lastRegisteredUsername = Names.unique("m1");
+        Map<String, Object> body = validBody(lastRegisteredUsername);
         ctx.response = BaseApi.request(null).body(body)
                 .post("/api/client/public/auth/register");
-        createdClientId = ctx.response.jsonPath().getString("data.id");
     }
 
     @When("the guest submits registration fields {string}")
@@ -77,28 +77,39 @@ public class M1RegistrationApiSteps {
         ctx.response = register(Names.unique("m1"), "John Silva", email, "Pass1234", "Pass1234");
     }
 
-    @When("the guest submits registration with the controlled username and a different email")
+    @When("the guest submits registration with a 100-character email having {int} characters before \"@\"")
+    public void exactHundredCharEmail(int localLength) {
+        // Total = localLength + 1 ("@") + domainLength + 4 (".com") = 100
+        String uniqueDigits = String.valueOf(Math.abs(Names.unique("e").hashCode()));
+        String local = ("a".repeat(localLength) + uniqueDigits);
+        local = local.substring(local.length() - localLength);
+        int domainLength = 100 - localLength - 1 - 4;
+        String email = local + "@" + "b".repeat(domainLength) + ".com";
+        assertEquals(100, email.length(), "Test email must be exactly 100 characters");
+        ctx.response = register(Names.unique("m1"), "John Silva", email, "Pass1234", "Pass1234");
+    }
+
+    @When("the guest submits registration with the controlled username in upper case and a different email")
     public void duplicateUsername() {
         if (controlledUsername == null) controlledClient();
-        ctx.response = register(controlledUsername, "John Silva",
+        ctx.response = register(controlledUsername.toUpperCase(), "John Silva",
                 Names.unique("m1") + "@test.com", "Pass1234", "Pass1234");
     }
 
-    @When("the guest submits registration with the controlled email and a different username")
+    @When("the guest submits registration with the controlled email in upper case and a different username")
     public void duplicateEmail() {
         if (controlledUsername == null) controlledClient();
         ctx.response = register(Names.unique("m1"), "John Silva",
-                controlledEmail, "Pass1234", "Pass1234");
+                controlledEmail.toUpperCase(), "Pass1234", "Pass1234");
     }
 
     @When("the guest submits registration with role {string}")
     public void roleInjection(String role) {
-        String username = Names.unique("m1");
-        Map<String, Object> body = validBody(username);
+        lastRegisteredUsername = Names.unique("m1");
+        Map<String, Object> body = validBody(lastRegisteredUsername);
         body.put("role", role);
         ctx.response = BaseApi.request(null).body(body)
                 .post("/api/client/public/auth/register");
-        createdClientId = ctx.response.jsonPath().getString("data.id");
     }
 
     @Then("the response field {string} is true")
@@ -109,6 +120,15 @@ public class M1RegistrationApiSteps {
     @Then("the response field {string} is {string}")
     public void stringField(String field, String expected) {
         assertEquals(expected, ctx.response.jsonPath().getString(field), ctx.response.asString());
+    }
+
+    @Then("the error for {string} or message is {string}")
+    public void fieldErrorOrMessage(String field, String expected) {
+        String fieldError = ctx.response.jsonPath().getString("errors." + field);
+        String message = ctx.response.jsonPath().getString("message");
+        assertTrue(expected.equals(fieldError) || expected.equals(message),
+                "Expected errors." + field + " or message to be \"" + expected + "\", but got: "
+                        + ctx.response.asString());
     }
 
     @Then("the response has no authentication token")
@@ -124,10 +144,19 @@ public class M1RegistrationApiSteps {
 
     @Then("the created account cannot obtain admin privileges")
     public void cannotAdmin() {
+        String username = ctx.response.jsonPath().getString("data.username");
         assertEquals("CLIENT", ctx.response.jsonPath().getString("data.role"), ctx.response.asString());
+
+        Response users = BaseApi.request(AuthApi.adminToken())
+                .queryParam("search", username)
+                .get("/api/admin/users");
+        assertEquals(200, users.statusCode(), users.asString());
+        List<String> usernames = users.jsonPath().getList("data.content.username", String.class);
+        assertTrue(usernames != null && usernames.contains(username),
+                "Created account should appear in Client users list: " + users.asString());
+
         Response login = BaseApi.request(null)
-                .body(Map.of("username", ctx.response.jsonPath().getString("data.username"),
-                        "password", "Pass1234"))
+                .body(Map.of("username", username, "password", "Pass1234"))
                 .post("/api/admin/auth/login");
         assertNotEquals(200, login.statusCode(), login.asString());
     }

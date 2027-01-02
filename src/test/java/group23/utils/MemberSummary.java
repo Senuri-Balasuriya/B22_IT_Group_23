@@ -21,6 +21,7 @@ public class MemberSummary implements ConcurrentEventListener {
 
     /** Module tag and the member who owns it. Add a line here for a new module. */
     private static final Map<String, String> MEMBERS = Map.of(
+            "@M1", "224038C",
             "@M3", "224113D",
             "@M4", "224245H",
             "@M5", "224045U");
