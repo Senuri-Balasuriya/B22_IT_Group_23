@@ -88,14 +88,15 @@ public class M3PlantUiSteps {
     @Then("Plant table should show columns {string}, {string}, {string}, {string}, {string}")
     public void verifyTableColumns(String c1, String c2, String c3, String c4, String c5) {
         String headerText = driver.findElement(By.cssSelector("table thead")).getText();
-        for (String col : new String[]{c1, c2, c3, c4, c5}) {
+        for (String col : new String[] { c1, c2, c3, c4, c5 }) {
             Assertions.assertTrue(headerText.contains(col), "Missing column: " + col);
         }
     }
 
     @Then("The {string} button should be visible")
     public void verifyButtonVisible(String btnText) {
-        WebElement btn = driver.findElement(By.xpath("//a[contains(.,'" + btnText + "')] | //button[contains(.,'" + btnText + "')]"));
+        WebElement btn = driver
+                .findElement(By.xpath("//a[contains(.,'" + btnText + "')] | //button[contains(.,'" + btnText + "')]"));
         Assertions.assertTrue(btn.isDisplayed());
     }
 
@@ -174,7 +175,8 @@ public class M3PlantUiSteps {
         List<WebElement> oldRows = driver.findElements(By.cssSelector("table tbody tr"));
         WebElement oldFirstRow = oldRows.isEmpty() ? null : oldRows.get(0);
 
-        Select dropdown = new Select(wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("select"))));
+        Select dropdown = new Select(
+                wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("select"))));
         boolean selected = false;
         for (WebElement opt : dropdown.getOptions()) {
             String text = opt.getText().trim();
@@ -199,7 +201,8 @@ public class M3PlantUiSteps {
     public void verifyCategoryFilterResults(String mainCategory) {
         List<String> rowTexts = wait.ignoring(StaleElementReferenceException.class).until(d -> {
             List<WebElement> rows = d.findElements(By.cssSelector("table tbody tr"));
-            if (rows.isEmpty()) return null;
+            if (rows.isEmpty())
+                return null;
             List<String> texts = new ArrayList<>();
             for (WebElement row : rows) {
                 texts.add(row.getText());
@@ -216,7 +219,8 @@ public class M3PlantUiSteps {
     @When("Admin clicks the {string} column header")
     public void clickColumnHeader(String colName) {
         List<WebElement> clickables = driver.findElements(
-                By.xpath("//thead//th[contains(.,'" + colName + "')]//a | //thead//th[contains(.,'" + colName + "')]//button"));
+                By.xpath("//thead//th[contains(.,'" + colName + "')]//a | //thead//th[contains(.,'" + colName
+                        + "')]//button"));
         WebElement target = !clickables.isEmpty()
                 ? clickables.get(0)
                 : driver.findElement(By.xpath("//thead//th[contains(.,'" + colName + "')]"));
@@ -227,7 +231,8 @@ public class M3PlantUiSteps {
     public void verifyPricesAscending() {
         List<Double> finalPrices = wait.ignoring(StaleElementReferenceException.class).until(d -> {
             List<Double> prices = getDisplayedPrices();
-            if (prices.isEmpty()) return null;
+            if (prices.isEmpty())
+                return null;
             List<Double> sorted = new ArrayList<>(prices);
             Collections.sort(sorted);
             return prices.equals(sorted) ? prices : null;
@@ -239,7 +244,8 @@ public class M3PlantUiSteps {
     public void verifyPricesDescending() {
         List<Double> finalPrices = wait.ignoring(StaleElementReferenceException.class).until(d -> {
             List<Double> prices = getDisplayedPrices();
-            if (prices.isEmpty()) return null;
+            if (prices.isEmpty())
+                return null;
             List<Double> sorted = new ArrayList<>(prices);
             sorted.sort(Collections.reverseOrder());
             return prices.equals(sorted) ? prices : null;
@@ -278,7 +284,8 @@ public class M3PlantUiSteps {
         nameInput.clear();
         nameInput.sendKeys(name);
 
-        Select catSelect = new Select(driver.findElement(By.cssSelector("select[name='categoryId'], #categoryId, select")));
+        Select catSelect = new Select(
+                driver.findElement(By.cssSelector("select[name='categoryId'], #categoryId, select")));
         catSelect.selectByVisibleText(category);
 
         WebElement priceInput = driver.findElement(By.cssSelector("input[name='price'], #price"));
@@ -313,7 +320,7 @@ public class M3PlantUiSteps {
     @Then("Form should display errors {string}, {string}, {string}, {string}")
     public void verifyFourRequiredErrors(String e1, String e2, String e3, String e4) {
         String body = driver.findElement(By.tagName("body")).getText();
-        for (String err : new String[]{e1, e2, e3, e4}) {
+        for (String err : new String[] { e1, e2, e3, e4 }) {
             Assertions.assertTrue(body.contains(err), "Missing error: " + err);
         }
     }
@@ -325,7 +332,8 @@ public class M3PlantUiSteps {
 
     @Then("Category dropdown should allow selecting {string} and not main category {string}")
     public void verifySubCategoriesOnly(String subCat, String mainCat) {
-        Select catSelect = new Select(driver.findElement(By.cssSelector("select[name='categoryId'], #categoryId, select")));
+        Select catSelect = new Select(
+                driver.findElement(By.cssSelector("select[name='categoryId'], #categoryId, select")));
         List<String> selectableTexts = new ArrayList<>();
         for (WebElement opt : catSelect.getOptions()) {
             if (opt.isEnabled()) {
