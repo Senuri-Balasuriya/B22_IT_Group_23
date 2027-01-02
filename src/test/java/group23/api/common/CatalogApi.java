@@ -11,9 +11,12 @@ public class CatalogApi extends BaseApi {
     public static int createCategory(String adminToken, String name, Integer parentId) {
         Map<String, Object> body = new HashMap<>();
         body.put("name", name);
-        body.put("parentId", parentId);
+        if (parentId != null) body.put("parentId", parentId);
         Response r = request(adminToken).body(body).post("/api/admin/categories");
-        r.then().statusCode(201);
+        if (r.statusCode() != 201) {
+            throw new AssertionError("Category creation failed with HTTP " + r.statusCode()
+                    + ": " + r.asString());
+        }
         return r.jsonPath().getInt("data.id");
     }
 
@@ -21,7 +24,10 @@ public class CatalogApi extends BaseApi {
         Response r = request(adminToken)
                 .body(Map.of("name", name, "price", price, "quantity", stock, "categoryId", categoryId))
                 .post("/api/admin/plants");
-        r.then().statusCode(201);
+        if (r.statusCode() != 201) {
+            throw new AssertionError("Plant creation failed with HTTP " + r.statusCode()
+                    + ": " + r.asString());
+        }
         return r.jsonPath().getInt("data.id");
     }
 
