@@ -103,6 +103,39 @@ public class M2UiSteps {
         categories.sortByParent();
     }
 
+    @When("the admin sorts M2 categories by Name")
+    public void sortByName() {
+        categories.sortByName();
+    }
+
+    @When("the admin clicks Reset on the M2 Categories page")
+    public void clickReset() {
+        categories.reset();
+    }
+
+    @When("the admin searches for the unused M2 category")
+    public void searchUnused() {
+        categories.search(unusedName);
+    }
+
+    @When("the admin clears the M2 search input and clicks Search without Reset")
+    public void clearSearchWithoutReset() {
+        categories.clearSearchAndSubmit();
+    }
+
+    @Then("the M2 category search input is empty")
+    public void searchInputIsEmpty() {
+        assertEquals("", categories.searchInputValue(),
+                "BUG-M2-003: Reset should clear the Search by name input");
+    }
+
+    @Then("the deleted M2 category is not in the Parent filter dropdown")
+    public void deletedCategoryNotInParentFilter() {
+        assertFalse(categories.parentOptions().contains(unusedName),
+                "BUG-M2-004: Deleted main category \"" + unusedName
+                        + "\" is still listed in the Parent filter dropdown");
+    }
+
     @Then("M2 category parents are sorted descending")
     public void parentSortDescending() {
         List<String> values = categories.parentSortValues();

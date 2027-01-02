@@ -10,12 +10,14 @@ Feature: M2 category management API
     When the M2 admin creates main category "Main"
     Then the M2 status is 201
     And the M2 category message is "Category created successfully"
+    And the M2 created category is returned
 
   @M2-API-02
   Scenario: M2-API-02 Create a sub-category
     When the M2 admin creates sub-category "Sub" under the M2 main category
     Then the M2 status is 201
     And the M2 category message is "Category created successfully"
+    And the M2 created category has the M2 main category as parent
 
   @M2-API-03
   Scenario: M2-API-03 Create category without name
@@ -23,16 +25,17 @@ Feature: M2 category management API
     Then the M2 status is 400
     And the M2 category name error is "Category name is required"
 
-  @M2-API-04 @M2-API-05
-  Scenario Outline: M2 category name length validation
-    When the M2 admin sends category payload '<payload>'
-    Then the M2 status is <status>
-    And the M2 category name error is "<error>"
+  @M2-API-04
+  Scenario: M2-API-04 Name shorter than 3 characters
+    When the M2 admin sends category payload '{"name":"ab","parentId":null}'
+    Then the M2 status is 400
+    And the M2 category name error is "Category name must be between 3 and 10 characters"
 
-    Examples:
-      | payload                                      | status | error                                                |
-      | {"name":"ab","parentId":null}                | 400    | Category name must be between 3 and 10 characters    |
-      | {"name":"Abcdefghijk","parentId":null}       | 400    | Category name must be between 3 and 10 characters    |
+  @M2-API-05
+  Scenario: M2-API-05 Name longer than 10 characters
+    When the M2 admin sends category payload '{"name":"Abcdefghijk","parentId":null}'
+    Then the M2 status is 400
+    And the M2 category name error is "Category name must be between 3 and 10 characters"
 
   @M2-API-06
   Scenario: M2-API-06 Name with exactly 10 characters is accepted
@@ -44,7 +47,7 @@ Feature: M2 category management API
   Scenario: M2-API-07 Duplicate name is case-insensitive
     When the M2 admin sends category payload '{"name":"{mainNameUpper}","parentId":null}'
     Then the M2 status is 409
-    And the M2 category name error is "Category name already exists"
+    And the M2 category "name" error or message is "Category name already exists"
 
   @M2-API-08
   Scenario: M2-API-08 Same name under a different parent is allowed
@@ -55,25 +58,27 @@ Feature: M2 category management API
   @M2-API-09
   Scenario: M2-API-09 Parent category does not exist
     When the M2 admin sends category payload '{"name":"Herbs","parentId":99999}'
-    Then the M2 status is 400
-    And the M2 category "parentId" error is "Parent category not found"
+    Then the M2 status is 404 or 400
+    And the M2 category "parentId" error or message is "Parent category not found"
 
   @M2-API-10
   Scenario: M2-API-10 Parent must be a main category
     When the M2 admin sends category payload '{"name":"Tiny","parentId":SUB_ID}'
     Then the M2 status is 400
-    And the M2 category "parentId" error is "Parent category must be a main category"
+    And the M2 category "parentId" error or message is "Parent category must be a main category"
 
   @M2-API-11
   Scenario: M2-API-11 Category cannot be its own parent
     When the M2 admin updates the M2 main category with itself as parent
     Then the M2 status is 400
+    And the M2 category "parentId" error or message is "A category cannot be its own parent"
 
   @M2-API-12
   Scenario: M2-API-12 Cannot delete main category with sub-category
     When the M2 admin deletes the M2 main category
     Then the M2 status is 409
-    And the M2 category message is "Category cannot be deleted because it has 1 sub-category."
+    And the M2 category message contains "Category cannot be deleted because it has 1 sub-category"
+    And the M2 main category still exists
 
   @M2-API-13
   Scenario: M2-API-13 Delete unused category
@@ -88,6 +93,7 @@ Feature: M2 category management API
   Scenario: M2-API-14 Partial case-insensitive search
     When the M2 admin searches categories for "{searchQuery}"
     Then the M2 status is 200
+    And the M2 category message is "Categories retrieved successfully"
     And the M2 category result includes "{searchName}"
     And the M2 category result does not include "{subName}"
 

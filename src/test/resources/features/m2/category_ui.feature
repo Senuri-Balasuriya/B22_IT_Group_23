@@ -86,6 +86,7 @@ Feature: M2 category management UI
     Given the admin is on the M2 Categories page
     When the admin opens M2 category edit URL 99999
     Then the M2 page displays "Category not found"
+    And the M2 page displays "Back to Categories"
 
   @M2-UI-13
   Scenario: M2-UI-13 Delete unused category
