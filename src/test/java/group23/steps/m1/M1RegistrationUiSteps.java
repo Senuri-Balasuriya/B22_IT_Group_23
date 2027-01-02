@@ -1,8 +1,8 @@
 package group23.steps.m1;
 
 import group23.api.common.AuthApi;
-import group23.base.BaseApi;
 import group23.api.m5.UsersApi;
+import group23.base.BaseApi;
 import group23.pages.common.ClientLoginPage;
 import group23.pages.m1.RegistrationPage;
 import group23.utils.Names;
@@ -10,6 +10,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -87,11 +88,18 @@ public class M1RegistrationUiSteps {
                 controlledUsername, "Pass1234", "Pass1234");
     }
 
-    @When("a guest submits registration with the controlled email and a different username")
-    public void duplicateEmail() {
+    @When("a guest submits registration with the controlled username in upper case and a different email")
+    public void duplicateUsernameUpperCase() {
+        if (controlledUsername == null) controlledAccount();
+        registration.submit("John Silva", Names.unique("m1") + "@test.com",
+                controlledUsername.toUpperCase(), "Pass1234", "Pass1234");
+    }
+
+    @When("a guest submits registration with the controlled email in upper case and a different username")
+    public void duplicateEmailUpperCase() {
         if (controlledUsername == null) controlledAccount();
         String username = Names.unique("m1");
-        registration.submit("John Silva", controlledEmail, username, "Pass1234", "Pass1234");
+        registration.submit("John Silva", controlledEmail.toUpperCase(), username, "Pass1234", "Pass1234");
     }
 
     @When("the client navigates to the registration page")
@@ -114,9 +122,9 @@ public class M1RegistrationUiSteps {
         registration.waitForUrl("/client/plants");
     }
 
-    @Then("Registration successful. Please log in. is displayed")
-    public void registrationAlert() {
-        registration.waitMessage("Registration successful. Please log in.");
+    @Then("the registration message {string} is displayed")
+    public void registrationMessage(String message) {
+        registration.waitMessage(message);
     }
 
     @Then("the guest is not automatically logged in")
@@ -133,41 +141,6 @@ public class M1RegistrationUiSteps {
         }
     }
 
-    @Then("Please enter a valid email address. is displayed")
-    public void invalidEmailMessage() {
-        registration.waitMessage("Please enter a valid email address.");
-    }
-
-    @Then("Username can only contain letters, numbers and underscores. is displayed")
-    public void invalidUsernameMessage() {
-        registration.waitMessage("Username can only contain letters, numbers and underscores.");
-    }
-
-    @Then("Username must be between 4 and 20 characters. is displayed")
-    public void shortUsernameMessage() {
-        registration.waitMessage("Username must be between 4 and 20 characters.");
-    }
-
-    @Then("Password must contain at least one uppercase letter, one lowercase letter and one number. is displayed")
-    public void passwordComplexityMessage() {
-        registration.waitMessage("Password must contain at least one uppercase letter, one lowercase letter and one number.");
-    }
-
-    @Then("Passwords do not match. is displayed")
-    public void passwordMismatchMessage() {
-        registration.waitMessage("Passwords do not match.");
-    }
-
-    @Then("Username is already taken. is displayed")
-    public void duplicateUsernameMessage() {
-        registration.waitMessage("Username is already taken.");
-    }
-
-    @Then("Email is already registered. is displayed")
-    public void duplicateEmailMessage() {
-        registration.waitMessage("Email is already registered.");
-    }
-
     @Then("no duplicate account is created")
     public void noDuplicate() {
         assertTrue(controlledId != null && !controlledId.isBlank(),
@@ -179,7 +152,7 @@ public class M1RegistrationUiSteps {
                 .queryParam("size", 100)
                 .get("/api/admin/users");
 
-        assertTrue(response.statusCode() == 200,
+        assertEquals(200, response.statusCode(),
                 "Could not verify duplicate registration: " + response.asString());
 
         var usernames = response.jsonPath()
@@ -188,9 +161,8 @@ public class M1RegistrationUiSteps {
                 usernames.stream()
                         .filter(controlledUsername::equalsIgnoreCase)
                         .count();
-        assertTrue(matches == 1,
-                "Expected exactly one account for " + controlledUsername
-                        + ", found " + matches);
+        assertEquals(1, matches,
+                "Expected exactly one account for " + controlledUsername + ", found " + matches);
     }
 
     @Then("both registration password fields are masked")

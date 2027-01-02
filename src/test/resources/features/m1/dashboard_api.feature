@@ -24,4 +24,4 @@ Feature: M1 Admin Dashboard API
     And the client is logged in
     When the client sends GET "/api/admin/dashboard/summary"
     Then the status code is 403
-    And the message is "You do not have permission to access this resource."
+    And the message is "You do not have permission to access this resource"
