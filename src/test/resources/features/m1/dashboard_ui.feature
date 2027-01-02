@@ -7,15 +7,15 @@ Feature: M1 Admin Dashboard UI
     And the admin is logged in to the dashboard
     When the admin opens the dashboard
     Then the dashboard statistics match the category plant sales and users pages
-    And dashboard UI reports low stock count 2
+    And dashboard UI low stock count increased by 2
     And dashboard revenue is shown with two decimal places
     And dashboard UI client counts exclude admins
     And the dashboard navigation item is highlighted
 
   @M1-UI-14
   Scenario: M1-UI-14 Dashboard updates after plant and sale
-    And the admin is logged in to the dashboard
-    Given the admin records dashboard values
+    Given the admin is logged in to the dashboard
+    And the admin records dashboard values
     When the admin adds a plant with quantity 2
     And sells one unit of the plant
     And refreshes the dashboard
